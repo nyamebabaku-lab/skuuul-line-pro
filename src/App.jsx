@@ -1,3 +1,4 @@
+import { AppLock } from './components/AppLock';
 import { useEffect, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
@@ -9,8 +10,8 @@ import { Loader2 } from 'lucide-react';
 import AppShell from './components/layout/AppShell';
 import Login from './modules/auth/Login';
 import LiveAuth from './modules/auth/LiveAuth';
-import { LIVE, storeKey } from './config';
-import { useLive } from './data/sync';
+import { LIVE, ADMIN_APP, storeKey } from './config';
+import { useLive, signOut } from './data/sync';
 import { applyTheme, applyBranding } from './lib/theme';
 import { setCurrencySymbol } from './lib/format';
 import { rememberSchool } from './lib/front';
@@ -88,6 +89,7 @@ export default function App() {
   const dark = useSession((s) => s.dark);
   const user = useCurrentUser();
   const phase = useLive((s) => s.phase);
+  const loadFailed = useLive((s) => s.loadFailed);
   const settings = useDB((s) => s.settings);
   setCurrencySymbol(settings.currencySymbol);
   useEffect(() => {
@@ -109,9 +111,15 @@ export default function App() {
     return () => window.removeEventListener('storage', h);
   }, []);
 
+  // The gate kiosk is never locked: it has to stay open for pupils and staff.
+  let lockUser = null;
+  if (LIVE && (phase === 'loading' || loadFailed) && phase !== 'ready') lockUser = undefined;
+  else if (LIVE && phase === 'ready' && user && user.role !== 'kiosk') lockUser = { id: user.id, name: user.name };
+
   return (
     <HashRouter>
       <Toaster />
+      <AppLock user={lockUser} appName={ADMIN_APP ? 'Skuuul-Line Pro Admin' : 'Skuuul-Line Pro'} color={ADMIN_APP ? '#0a1330' : '#1d43d8'} secret="password" onSignOut={signOut}>
       <Suspense fallback={<PageLoader />}>
       {LIVE && (phase !== 'ready' || !user) ? (
         <LiveAuth />
@@ -171,6 +179,7 @@ export default function App() {
         </Routes>
       )}
       </Suspense>
+      </AppLock>
     </HashRouter>
   );
 }

@@ -1,3 +1,4 @@
+import { AppLockSwitch } from '../AppLock';
 import { useEffect, useState, Suspense } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Moon, Sun, Bell, LogOut, Menu, X, ChevronsLeft, ChevronsRight, Repeat, ChevronDown, Loader2, KeyRound } from 'lucide-react';
@@ -287,6 +288,7 @@ export default function AppShell() {
                           <Repeat className="h-4 w-4" /> Switch role
                         </button>
                       )}
+                      <AppLockSwitch user={user} appName="Skuuul-Line Pro" className="text-slate-700 dark:text-slate-200" style={{ padding: '0 16px', fontWeight: 500, gap: 12 }} />
                       <button onClick={LIVE ? signOut : logout} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-accent-600 hover:bg-accent-50 dark:hover:bg-accent-500/10">
                         <LogOut className="h-4 w-4" /> Sign out
                       </button>

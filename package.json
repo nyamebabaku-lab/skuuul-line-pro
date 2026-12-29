@@ -17,6 +17,7 @@
     "access-sql": "node scripts/gen-access-sql.mjs"
   },
   "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^8.0.2",
     "@capacitor-community/background-geolocation": "1.2.26",
     "@capacitor-community/text-to-speech": "^4.1.1",
     "@capacitor/android": "^6.2.3",

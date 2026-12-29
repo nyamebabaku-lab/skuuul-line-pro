@@ -363,7 +363,7 @@ export async function refresh() {
     channel?.unsubscribe();
     channel = null;
     resetLocal();
-    L({ phase: 'signedOut', profile: null, school: null });
+    L({ phase: 'signedOut', profile: null, school: null, loadFailed: false });
     return;
   }
   let ctx;
@@ -381,7 +381,7 @@ export async function refresh() {
       }
     }
     toast.error('Could not connect', friendly(e.message));
-    L({ phase: 'signedOut' });
+    L({ phase: 'signedOut', loadFailed: true }); // still signed in: the fingerprint lock must not treat the next load as a new sign-in
     return;
   }
   const { profile, school, superExists } = ctx;
@@ -439,7 +439,7 @@ export async function signOut() {
   await supabase.auth.signOut();
   localStorage.removeItem(OWNER);
   resetLocal();
-  L({ phase: 'signedOut', profile: null, school: null, schools: [] });
+  L({ phase: 'signedOut', profile: null, school: null, schools: [], loadFailed: false });
 }
 
 // ---------------------------------------------------------------- account actions (server functions)
